@@ -117,6 +117,7 @@ def charger_donnees():
     )
     df_bonus = pd.DataFrame(columns=["Participant", "Points Bonus"])
     passwords = {}
+    feedbacks_vus = {}
 
     data = None
     repo = get_github_repo()
@@ -150,8 +151,14 @@ def charger_donnees():
                 for k, v in data["passwords"].items()
                 if str(k).strip() != ""
             }
+        if "feedbacks_vus" in data and isinstance(data["feedbacks_vus"], dict):
+            feedbacks_vus = {
+                str(k).strip(): list(dict.fromkeys(str(x) for x in v))
+                for k, v in data["feedbacks_vus"].items()
+                if str(k).strip() != "" and isinstance(v, list)
+            }
 
-    return df_matchs, df_pronos, df_bonus, passwords
+    return df_matchs, df_pronos, df_bonus, passwords, feedbacks_vus
 
 
 def sauvegarder_donnees():
@@ -165,6 +172,7 @@ def sauvegarder_donnees():
         "pronos": st.session_state.pronos.to_dict(orient="records"),
         "bonus": st.session_state.bonus.to_dict(orient="records"),
         "passwords": st.session_state.passwords,
+        "feedbacks_vus": st.session_state.get("feedbacks_vus", {}),
     }
     json_str = json.dumps(data, ensure_ascii=False, indent=4)
     with open(FICHIER_JSON, "w", encoding="utf-8") as f:
@@ -183,15 +191,19 @@ def sauvegarder_donnees():
 
 
 if "init" not in st.session_state:
-    m, p, b, pw = charger_donnees()
+    m, p, b, pw, fv = charger_donnees()
     st.session_state.matchs = m
     st.session_state.pronos = p
     st.session_state.bonus = b
     st.session_state.passwords = pw
+    st.session_state.feedbacks_vus = fv
     st.session_state.init = True
 
 if "message_validation" not in st.session_state:
     st.session_state.message_validation = ""
+
+if "joueur_actif" not in st.session_state:
+    st.session_state.joueur_actif = ""
 
 
 def calculer_points(sauvegarder=True):
@@ -257,6 +269,113 @@ def calculer_points(sauvegarder=True):
         sauvegarder_donnees()
 
 
+def _joueur_a_deja_prono_match(joueur: str, id_match: str) -> bool:
+    if not joueur or not id_match or st.session_state.pronos.empty:
+        return False
+    df_p = st.session_state.pronos
+    if "Participant" not in df_p.columns or "Match" not in df_p.columns:
+        return False
+    mask = (
+        df_p["Participant"].astype(str).str.strip() == str(joueur).strip()
+    ) & (df_p["Match"].astype(str).str.strip() == str(id_match).strip())
+    return bool(mask.any())
+
+
+def afficher_bandeau_saison_2026_2027(joueur_connecte: str = ""):
+    """Affiche 'Prono à valider : <Match>' sous Saison 2026-2027 tant que le match
+    n'a pas commencé et que le joueur connecté n'a pas encore validé son prono.
+    """
+    if st.session_state.matchs.empty:
+        return
+
+    ouverts = st.session_state.matchs[st.session_state.matchs.apply(est_match_ouvert, axis=1)]
+    if ouverts.empty:
+        return
+
+    for _, row_m in ouverts.iterrows():
+        id_m = str(row_m.get("ID Match", "")).strip()
+        if not id_m:
+            continue
+        if joueur_connecte and _joueur_a_deja_prono_match(joueur_connecte, id_m):
+            continue
+
+        date_m = str(row_m.get("Date", "")).strip()
+        heure_m = str(row_m.get("Heure", "")).strip()
+        infos_horaire = f" — Limite : **{date_m} {heure_m}**".strip() if (date_m or heure_m) else ""
+        st.info(f"⚽ **Prono à valider : {id_m}**{infos_horaire}")
+
+
+def afficher_feedback_resultat_unique(joueur: str):
+    """Affiche le message de félicitations ou de chambrage une seule fois
+    lors de la première connexion du joueur après publication d'un résultat.
+    """
+    if not joueur or st.session_state.matchs.empty or st.session_state.pronos.empty:
+        return
+
+    matchs_avec_res = st.session_state.matchs[
+        st.session_state.matchs["Résultat"].fillna("").astype(str).str.strip() != ""
+    ]
+    if matchs_avec_res.empty:
+        return
+
+    vus_joueur = st.session_state.feedbacks_vus.setdefault(joueur, [])
+    vus_session = st.session_state.setdefault("feedbacks_vus_session", set())
+
+    for _, m_row in matchs_avec_res.iloc[::-1].iterrows():
+        id_m = str(m_row.get("ID Match", "")).strip()
+        res_reel = str(m_row.get("Résultat", "")).strip()
+        score_reel = str(m_row.get("Score Réel", "")).strip()
+        buteurs_reels = [
+            b.strip().lower()
+            for b in str(m_row.get("Buteurs", "")).split(",")
+            if b.strip()
+        ]
+        compteur_buts = {b: buteurs_reels.count(b) for b in set(buteurs_reels)}
+
+        if not id_m or not res_reel:
+            continue
+
+        jeton_res = f"{id_m}::{res_reel}::{score_reel}"
+        if jeton_res in vus_joueur or f"{joueur}::{jeton_res}" in vus_session:
+            continue
+
+        prono_j = st.session_state.pronos[
+            (st.session_state.pronos["Participant"].astype(str).str.strip() == joueur)
+            & (st.session_state.pronos["Match"].astype(str).str.strip() == id_m)
+        ]
+        if prono_j.empty:
+            continue
+
+        p_row = prono_j.iloc[0]
+        pts = int(pd.to_numeric(p_row.get("Points", 0), errors="coerce") or 0)
+        p_double = str(p_row.get("Doublé ?", "")).strip()
+        doubler_rate = bool(
+            p_double
+            and p_double not in ("Aucun", "nan", "None", "")
+            and compteur_buts.get(p_double.lower(), 0) < 2
+        )
+
+        score_txt = f" ({score_reel})" if score_reel else ""
+        if pts >= 10:
+            message = f"🏆 **Énorme coup {joueur} sur {id_m}{score_txt} !** Tu empoches **{pts} pts** — le classement tremble !"
+        elif doubler_rate:
+            message = f"😬 **Chambrage pour {joueur} sur {id_m}{score_txt} !** Le doublé annoncé sur *{p_double}* n'est pas tombé (**{pts} pts**)."
+        elif pts == 0:
+            message = f"😂 **0 pointé pour {joueur} sur {id_m}{score_txt}...** Le coach de Caen n'avait pas prévu ça, revanche au prochain match !"
+        else:
+            message = f"👏 **Bien joué {joueur} sur {id_m}{score_txt} !** Tu marques **{pts} pts** sur ce match."
+
+        with st.container(border=True):
+            st.write(message)
+            if st.button("Vu, ne plus afficher", key=f"vu_fb_{joueur}_{id_m}_{res_reel}"):
+                vus_session.add(f"{joueur}::{jeton_res}")
+                if jeton_res not in vus_joueur:
+                    vus_joueur.append(jeton_res)
+                sauvegarder_donnees()
+                st.rerun()
+        break
+
+
 try:
     calculer_points(sauvegarder=False)
 except Exception:
@@ -282,6 +401,8 @@ st.markdown(
     "<p style='text-align: center; color: #E30613; font-weight: bold;'>Saison 2026-2027</p>",
     unsafe_allow_html=True,
 )
+
+afficher_bandeau_saison_2026_2027(st.session_state.get("joueur_actif", ""))
 
 menu = st.sidebar.radio(
     "📌 Navigation",
@@ -327,6 +448,7 @@ if menu == "📝 Faire mon Prono":
 
         nom_u, acces = "", False
         if choix_p == "➕ Nouveau":
+            st.session_state.joueur_actif = ""
             nom_u = st.text_input("Nouveau pseudo :").strip()
             mdp_n = st.text_input("Crée ton mot de passe :", type="password")
             if st.button("Valider la création"):
@@ -338,6 +460,7 @@ if menu == "📝 Faire mon Prono":
                     st.error("Mot de passe vide.")
                 else:
                     st.session_state.passwords[nom_u] = mdp_n
+                    st.session_state.joueur_actif = nom_u
                     ajouter_points_bonus(nom_u, 0)
                     st.session_state.message_validation = (
                         f"🎉 Bienvenue {nom_u} ! Ton profil a bien été créé."
@@ -346,11 +469,13 @@ if menu == "📝 Faire mon Prono":
         else:
             nom_u = choix_p
             if nom_u not in st.session_state.passwords:
+                st.session_state.joueur_actif = ""
                 st.info(f"🔒 Première connexion pour {nom_u}. Crée ton mot de passe :")
                 mdp_c = st.text_input("Mot de passe :", type="password")
                 if st.button("Enregistrer"):
                     if mdp_c:
                         st.session_state.passwords[nom_u] = mdp_c
+                        st.session_state.joueur_actif = nom_u
                         sauvegarder_donnees()
                         st.success("Mot de passe enregistré !")
                         st.rerun()
@@ -358,10 +483,15 @@ if menu == "📝 Faire mon Prono":
                 mdp_s = st.text_input(f"Mot de passe pour {nom_u} :", type="password")
                 if mdp_s == st.session_state.passwords[nom_u]:
                     acces = True
-                elif mdp_s:
-                    st.error("Incorrect.")
+                    st.session_state.joueur_actif = nom_u
+                else:
+                    st.session_state.joueur_actif = ""
+                    if mdp_s:
+                        st.error("Incorrect.")
 
         if acces and nom_u:
+            afficher_feedback_resultat_unique(nom_u)
+
             if not matchs_visibles:
                 st.info(
                     "⏳ Aucun match ouvert aux pronostics pour le moment (matchs déjà clôturés ou coup d'envoi déjà donné)."
