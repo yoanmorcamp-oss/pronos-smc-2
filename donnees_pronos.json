@@ -599,32 +599,8 @@
     ],
     "bonus": [
         {
-            "Participant": "Adri",
-            "Points Bonus": 5
-        },
-        {
-            "Participant": "Allan",
-            "Points Bonus": 23
-        },
-        {
-            "Participant": "Jo",
-            "Points Bonus": 11
-        },
-        {
             "Participant": "Nathéo",
-            "Points Bonus": 21
-        },
-        {
-            "Participant": "Vincent",
-            "Points Bonus": 5
-        },
-        {
-            "Participant": "Yoan",
-            "Points Bonus": 5
-        },
-        {
-            "Participant": "Tony",
-            "Points Bonus": 0
+            "Points Bonus": 3
         }
     ],
     "passwords": {
