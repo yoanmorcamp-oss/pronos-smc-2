@@ -1,3 +1,4 @@
+import base64
 from datetime import datetime
 import json
 import os
@@ -27,6 +28,28 @@ EFFECTIF_SMC = [
 ]
 
 FICHIER_JSON = "donnees_pronos.json"
+
+
+def _afficher_logo_centre(chemin_logo: str = "logo.png"):
+    if not os.path.exists(chemin_logo):
+        return
+    try:
+        with open(chemin_logo, "rb") as f:
+            b64 = base64.b64encode(f.read()).decode("utf-8")
+        st.markdown(
+            f"""
+            <div style="width: 100%; display: flex; justify-content: center; margin: 0 auto 0.25rem auto;">
+                <img
+                    src="data:image/png;base64,{b64}"
+                    alt="Logo SMC"
+                    style="display: block; margin: 0 auto; width: 140px; max-width: 45vw; height: auto;"
+                />
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    except Exception:
+        pass
 
 
 def _nettoyer_df_bonus(df_bonus):
@@ -471,7 +494,7 @@ st.markdown(
         }
         .titre-smc {
             text-align: center;
-            margin-top: 0.5rem;
+            margin-top: 0.4rem;
             margin-bottom: 0.25rem;
             font-size: clamp(1.25rem, 4.2vw, 2.35rem);
             font-weight: 800;
@@ -497,21 +520,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Logo centré sur mobile comme sur PC
-if os.path.exists("logo.png"):
-    st.markdown(
-        """
-        <div style="display: flex; justify-content: center; align-items: center; width: 100%; margin: 0 auto 0.2rem auto;">
-            <img src="app/static/logo.png" alt="Logo SMC" style="width: 135px; max-width: 45vw; height: auto; display: block; margin: 0 auto;" onerror="this.style.display='none'">
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    # Secours si app/static n'est pas servi directement par Streamlit Cloud
-    try:
-        st.image("logo.png", width=135)
-    except Exception:
-        pass
+_afficher_logo_centre("logo.png")
 
 st.markdown(
     "<div class='titre-smc'>🔴🔵 CONCOURS DE PRONOS - SMC 🔴🔵</div>",
