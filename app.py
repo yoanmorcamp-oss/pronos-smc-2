@@ -6,7 +6,6 @@ import pandas as pd
 import streamlit as st
 from github import Github, GithubException
 
-# --- CONFIGURATION DE LA PAGE ---
 st.set_page_config(
     page_title="Pronos SMC - Saison 2026-2027",
     page_icon="logo.png",
@@ -17,35 +16,67 @@ MOT_DE_PASSE_ADMIN = "yoan"
 PARTICIPANTS_INITIAUX = ["Nathéo", "Adri", "Allan", "Jo", "Vincent", "Tony", "Yoan"]
 
 EFFECTIF_SMC = [
-    "Anthony Mandréa",
-    "Yannis Clémentia",
-    "Parfait Mandanda",
-    "Nassim Titebah",
-    "Diabé Bolumbu",
-    "Sacha M'Baka",
-    "Dennis Appiah",
-    "Nazim Babaï",
-    "Hugo Lamouliatte",
-    "Josué Kimboma",
-    "Freddy Bomo",
-    "Gabin Tome",
-    "Léo Milliner",
-    "Zoumana Bagbema",
-    "Mohamed El Idrissi",
-    "Samuel Noireau-Dauriat",
-    "Fahd El Khoumisti",
-    "Ivann Botella",
-    "Armand Gnanduillet",
-    "Keelyan Portut",
-    "Mohamed Hafid",
-    "Salim Diakité",
-    "Autre",
+    "Anthony Mandréa", "Yannis Clémentia", "Parfait Mandanda", "Nassim Titebah",
+    "Diabé Bolumbu", "Sacha M'Baka", "Dennis Appiah", "Nazim Babaï",
+    "Hugo Lamouliatte", "Josué Kimboma", "Freddy Bomo", "Gabin Tome",
+    "Léo Milliner", "Zoumana Bagbema", "Mohamed El Idrissi", "Samuel Noireau-Dauriat",
+    "Fahd El Khoumisti", "Ivann Botella", "Armand Gnanduillet", "Keelyan Portut",
+    "Mohamed Hafid", "Salim Diakité", "Autre"
 ]
 
 FICHIER_JSON = "donnees_pronos.json"
 
 
-# --- GITHUB / DONNÉES ---
+def _nettoyer_df_bonus(df_bonus):
+    if df_bonus is None or df_bonus.empty:
+        return pd.DataFrame(columns=["Participant", "Points Bonus"])
+
+    df = df_bonus.copy()
+    rename_map = {}
+    for col in df.columns:
+        low = str(col).strip().lower()
+        if low in ("participant", "pseudo", "joueur", "nom"):
+            rename_map[col] = "Participant"
+        elif low in ("points bonus", "bonus", "points_bonus", "pts bonus"):
+            rename_map[col] = "Points Bonus"
+    if rename_map:
+        df = df.rename(columns=rename_map)
+
+    if "Participant" not in df.columns:
+        df["Participant"] = ""
+    if "Points Bonus" not in df.columns:
+        df["Points Bonus"] = 0
+
+    df["Participant"] = df["Participant"].fillna("").astype(str).str.strip()
+    df = df[df["Participant"] != ""]
+    df["Points Bonus"] = pd.to_numeric(df["Points Bonus"], errors="coerce").fillna(0).astype(int)
+
+    if df.empty:
+        return pd.DataFrame(columns=["Participant", "Points Bonus"])
+
+    return df.groupby("Participant", as_index=False)["Points Bonus"].sum()
+
+
+def ajouter_points_bonus(participant: str, points: int):
+    participant = str(participant).strip()
+    if not participant:
+        return
+
+    if "bonus" not in st.session_state or st.session_state.bonus is None:
+        st.session_state.bonus = pd.DataFrame(columns=["Participant", "Points Bonus"])
+
+    df_b = _nettoyer_df_bonus(st.session_state.bonus)
+    masque = df_b["Participant"] == participant
+    if masque.any():
+        df_b.loc[masque, "Points Bonus"] = df_b.loc[masque, "Points Bonus"] + int(points)
+    else:
+        nouvelle = pd.DataFrame({"Participant": [participant], "Points Bonus": [int(points)]})
+        df_b = pd.concat([df_b, nouvelle], ignore_index=True)
+
+    st.session_state.bonus = df_b.groupby("Participant", as_index=False)["Points Bonus"].sum()
+    sauvegarder_donnees()
+
+
 def get_github_repo():
     try:
         if "GITHUB_TOKEN" in st.secrets:
@@ -60,26 +91,10 @@ def get_github_repo():
 
 def charger_donnees():
     df_matchs = pd.DataFrame(
-        columns=[
-            "ID Match",
-            "Adversaire",
-            "Date",
-            "Heure",
-            "Résultat",
-            "Score Réel",
-            "Buteurs",
-        ]
+        columns=["ID Match", "Adversaire", "Date", "Heure", "Résultat", "Score Réel", "Buteurs"]
     )
     df_pronos = pd.DataFrame(
-        columns=[
-            "Participant",
-            "Match",
-            "Prono (1N2)",
-            "Score",
-            "Buteur",
-            "Doublé ?",
-            "Points",
-        ]
+        columns=["Participant", "Match", "Prono (1N2)", "Score", "Buteur", "Doublé ?", "Points"]
     )
     df_bonus = pd.DataFrame(columns=["Participant", "Points Bonus"])
     passwords = {}
@@ -105,20 +120,27 @@ def charger_donnees():
             df_matchs = pd.DataFrame(data["matchs"])
         if "pronos" in data and data["pronos"]:
             df_pronos = pd.DataFrame(data["pronos"])
+            if "Participant" in df_pronos.columns:
+                df_pronos["Participant"] = df_pronos["Participant"].fillna("").astype(str).str.strip()
+                df_pronos = df_pronos[df_pronos["Participant"] != ""]
         if "bonus" in data and data["bonus"]:
-            df_bonus = pd.DataFrame(data["bonus"])
+            df_bonus = _nettoyer_df_bonus(pd.DataFrame(data["bonus"]))
         if "passwords" in data and data["passwords"]:
-            passwords = data["passwords"]
-
-    if "Participant" not in df_bonus.columns:
-        df_bonus["Participant"] = ""
-    if "Points Bonus" not in df_bonus.columns:
-        df_bonus["Points Bonus"] = 0
+            passwords = {
+                str(k).strip(): v
+                for k, v in data["passwords"].items()
+                if str(k).strip() != ""
+            }
 
     return df_matchs, df_pronos, df_bonus, passwords
 
 
 def sauvegarder_donnees():
+    st.session_state.bonus = _nettoyer_df_bonus(st.session_state.bonus)
+    if not st.session_state.pronos.empty and "Participant" in st.session_state.pronos.columns:
+        st.session_state.pronos["Participant"] = st.session_state.pronos["Participant"].fillna("").astype(str).str.strip()
+        st.session_state.pronos = st.session_state.pronos[st.session_state.pronos["Participant"] != ""]
+
     data = {
         "matchs": st.session_state.matchs.to_dict(orient="records"),
         "pronos": st.session_state.pronos.to_dict(orient="records"),
@@ -153,7 +175,7 @@ if "message_validation" not in st.session_state:
     st.session_state.message_validation = ""
 
 
-def calculer_points():
+def calculer_points(sauvegarder=True):
     if st.session_state.pronos.empty or st.session_state.matchs.empty:
         return
     for idx, row_p in st.session_state.pronos.iterrows():
@@ -212,11 +234,12 @@ def calculer_points():
             st.session_state.pronos.loc[idx, "Points"] = int(pts)
         else:
             st.session_state.pronos.loc[idx, "Points"] = 0
-    sauvegarder_donnees()
+    if sauvegarder:
+        sauvegarder_donnees()
 
 
 try:
-    calculer_points()
+    calculer_points(sauvegarder=False)
 except Exception:
     pass
 
@@ -243,35 +266,28 @@ st.markdown(
 
 menu = st.sidebar.radio(
     "📌 Navigation",
-    [
-        "📝 Faire mon Prono",
-        "🏆 Classement",
-        "👥 Participants",
-        "⚙️ Espace Admin",
-    ],
+    ["📝 Faire mon Prono", "🏆 Classement", "👥 Participants", "⚙️ Espace Admin"],
 )
 
 
 def get_participants():
     p_pronos = (
-        st.session_state.pronos["Participant"].unique().tolist()
+        st.session_state.pronos["Participant"].dropna().astype(str).str.strip().unique().tolist()
         if not st.session_state.pronos.empty
         and "Participant" in st.session_state.pronos.columns
         else []
     )
-    p_bonus = (
-        st.session_state.bonus["Participant"].unique().tolist()
-        if not st.session_state.bonus.empty
-        and "Participant" in st.session_state.bonus.columns
-        else []
-    )
-    tous = set(PARTICIPANTS_INITIAUX + p_pronos + p_bonus)
-    if "" in tous:
-        tous.remove("")
+    df_b_clean = _nettoyer_df_bonus(st.session_state.bonus)
+    p_bonus = df_b_clean["Participant"].unique().tolist() if not df_b_clean.empty else []
+
+    tous = {
+        p.strip()
+        for p in (PARTICIPANTS_INITIAUX + p_pronos + p_bonus)
+        if p and str(p).strip() != ""
+    }
     return sorted(list(tous))
 
 
-# --- 1. FAIRE MON PRONO ---
 if menu == "📝 Faire mon Prono":
     st.header("✍️ Enregistrer ton Pronostic")
 
@@ -280,9 +296,7 @@ if menu == "📝 Faire mon Prono":
         st.session_state.message_validation = ""
 
     if st.session_state.matchs.empty:
-        st.warning(
-            "⚠️ Aucun match trouvé. Va dans l'Espace Admin pour créer un match !"
-        )
+        st.warning("⚠️ Aucun match trouvé. Va dans l'Espace Admin pour créer un match !")
     else:
         matchs_visibles = st.session_state.matchs["ID Match"].tolist()
         choix_p = st.selectbox("Pseudo", get_participants() + ["➕ Nouveau"])
@@ -300,24 +314,7 @@ if menu == "📝 Faire mon Prono":
                     st.error("Mot de passe vide.")
                 else:
                     st.session_state.passwords[nom_u] = mdp_n
-                    if (
-                        st.session_state.bonus.empty
-                        or "Participant" not in st.session_state.bonus.columns
-                    ):
-                        st.session_state.bonus = pd.DataFrame(
-                            columns=["Participant", "Points Bonus"]
-                        )
-                    if nom_u not in st.session_state.bonus["Participant"].tolist():
-                        st.session_state.bonus = pd.concat(
-                            [
-                                st.session_state.bonus,
-                                pd.DataFrame(
-                                    {"Participant": [nom_u], "Points Bonus": [0]}
-                                ),
-                            ],
-                            ignore_index=True,
-                        )
-                    sauvegarder_donnees()
+                    ajouter_points_bonus(nom_u, 0)
                     st.session_state.message_validation = (
                         f"🎉 Bienvenue {nom_u} ! Ton profil a bien été créé."
                     )
@@ -325,9 +322,7 @@ if menu == "📝 Faire mon Prono":
         else:
             nom_u = choix_p
             if nom_u not in st.session_state.passwords:
-                st.info(
-                    f"🔒 Première connexion pour {nom_u}. Crée ton mot de passe :"
-                )
+                st.info(f"🔒 Première connexion pour {nom_u}. Crée ton mot de passe :")
                 mdp_c = st.text_input("Mot de passe :", type="password")
                 if st.button("Enregistrer"):
                     if mdp_c:
@@ -336,9 +331,7 @@ if menu == "📝 Faire mon Prono":
                         st.success("Mot de passe enregistré !")
                         st.rerun()
             else:
-                mdp_s = st.text_input(
-                    f"Mot de passe pour {nom_u} :", type="password"
-                )
+                mdp_s = st.text_input(f"Mot de passe pour {nom_u} :", type="password")
                 if mdp_s == st.session_state.passwords[nom_u]:
                     acces = True
                 elif mdp_s:
@@ -357,9 +350,7 @@ if menu == "📝 Faire mon Prono":
                     f"📌 Prono actuel — 1N2 : **{r['Prono (1N2)']}** | Score : **{r['Score']}** | Buteur : **{r['Buteur']}**"
                 )
 
-            p_1n2 = st.selectbox(
-                "1N2", ["1 (Victoire Caen)", "N (Nul)", "2 (Défaite)"]
-            )
+            p_1n2 = st.selectbox("1N2", ["1 (Victoire Caen)", "N (Nul)", "2 (Défaite)"])
             p_score = st.text_input("Score exact (ex: 2-0)")
             buteurs_sel = st.multiselect("Buteurs", EFFECTIF_SMC)
             double_sel = st.selectbox("Doublé ?", ["Aucun"] + buteurs_sel)
@@ -388,8 +379,7 @@ if menu == "📝 Faire mon Prono":
                     st.session_state.pronos = pd.concat(
                         [st.session_state.pronos, new_r], ignore_index=True
                     )
-                calculer_points()
-                sauvegarder_donnees()
+                calculer_points(sauvegarder=True)
                 st.session_state.message_validation = (
                     f"✅ Pronostic validé pour **{nom_u}** sur **{match_c}** "
                     f"(1N2 : **{c_clean}**, Score : **{score_clean}**, Buteurs : **{b_str}**, Doublé : **{double_sel}**)."
@@ -398,9 +388,7 @@ if menu == "📝 Faire mon Prono":
 
             st.markdown("---")
             st.subheader(f"📊 Suivi des validations pour le match : {match_c}")
-            st.caption(
-                "Seul le statut de validation est visible ici ; les choix restent confidentiels."
-            )
+            st.caption("Seul le statut de validation est visible ici ; les choix restent confidentiels.")
             tous_participants = get_participants()
             pronos_match = (
                 st.session_state.pronos[st.session_state.pronos["Match"] == match_c]
@@ -417,50 +405,40 @@ if menu == "📝 Faire mon Prono":
             suivi_rows = [
                 {
                     "Participant": p,
-                    "Statut": (
-                        "✅ A pronostiqué 🎯"
-                        if p in ont_prono
-                        else "❌ En attente ⏳"
-                    ),
+                    "Statut": "✅ A pronostiqué 🎯" if p in ont_prono else "❌ En attente ⏳",
                 }
                 for p in tous_participants
             ]
             st.dataframe(pd.DataFrame(suivi_rows), use_container_width=True)
 
-# --- 2. CLASSEMENT ---
 elif menu == "🏆 Classement":
     st.header("🏆 Classement Général")
     try:
-        calculer_points()
+        calculer_points(sauvegarder=False)
     except Exception:
         pass
 
-    df_p = (
-        st.session_state.pronos.groupby("Participant")["Points"]
-        .sum()
-        .reset_index()
-        if not st.session_state.pronos.empty
-        and "Participant" in st.session_state.pronos.columns
-        else pd.DataFrame(columns=["Participant", "Points"])
-    )
-
     if (
-        not st.session_state.bonus.empty
-        and "Participant" in st.session_state.bonus.columns
-        and "Points Bonus" in st.session_state.bonus.columns
+        not st.session_state.pronos.empty
+        and "Participant" in st.session_state.pronos.columns
+        and "Points" in st.session_state.pronos.columns
     ):
-        df_b = (
-            st.session_state.bonus.groupby("Participant")["Points Bonus"]
-            .sum()
-            .reset_index()
-        )
+        p_clean = st.session_state.pronos.copy()
+        p_clean["Participant"] = p_clean["Participant"].fillna("").astype(str).str.strip()
+        p_clean = p_clean[p_clean["Participant"] != ""]
+        p_clean["Points"] = pd.to_numeric(p_clean["Points"], errors="coerce").fillna(0)
+        df_p = p_clean.groupby("Participant", as_index=False)["Points"].sum()
     else:
-        df_b = pd.DataFrame(columns=["Participant", "Points Bonus"])
+        df_p = pd.DataFrame(columns=["Participant", "Points"])
+
+    df_b = _nettoyer_df_bonus(st.session_state.bonus)
 
     if not df_p.empty or not df_b.empty:
         comp = pd.merge(df_p, df_b, on="Participant", how="outer").fillna(0)
-        comp["Points Pronos"] = comp["Points"].astype(int)
-        comp["Points Bonus"] = comp["Points Bonus"].astype(int)
+        comp["Participant"] = comp["Participant"].astype(str).str.strip()
+        comp = comp[comp["Participant"] != ""]
+        comp["Points Pronos"] = pd.to_numeric(comp["Points"], errors="coerce").fillna(0).astype(int)
+        comp["Points Bonus"] = pd.to_numeric(comp["Points Bonus"], errors="coerce").fillna(0).astype(int)
         comp["Points Total"] = comp["Points Pronos"] + comp["Points Bonus"]
         final = (
             comp[["Participant", "Points Pronos", "Points Bonus", "Points Total"]]
@@ -472,12 +450,10 @@ elif menu == "🏆 Classement":
     else:
         st.info("Classement vide.")
 
-# --- 3. PARTICIPANTS ---
 elif menu == "👥 Participants":
     st.header("👥 Participants")
     st.write(", ".join(get_participants()))
 
-# --- 4. ESPACE ADMIN ---
 elif menu == "⚙️ Espace Admin":
     st.header("⚙️ Espace Organisateur")
     mdp_adm = st.text_input("Mot de passe admin :", type="password")
@@ -511,9 +487,7 @@ elif menu == "⚙️ Espace Admin":
                         st.rerun()
         with t2:
             if not st.session_state.matchs.empty:
-                m_sel = st.selectbox(
-                    "Match", st.session_state.matchs["ID Match"].tolist()
-                )
+                m_sel = st.selectbox("Match", st.session_state.matchs["ID Match"].tolist())
                 with st.form("f_res"):
                     r_form = st.selectbox("Vainqueur", ["", "1", "N", "2"])
                     s_reel = st.text_input("Score (ex: 2-1)")
@@ -525,8 +499,7 @@ elif menu == "⚙️ Espace Admin":
                         st.session_state.matchs.loc[
                             idx_m, ["Résultat", "Score Réel", "Buteurs"]
                         ] = [r_form, s_reel, b_reel]
-                        calculer_points()
-                        sauvegarder_donnees()
+                        calculer_points(sauvegarder=True)
                         st.success("Enregistré !")
                         st.rerun()
         with t3:
@@ -534,34 +507,7 @@ elif menu == "⚙️ Espace Admin":
                 p_c = st.selectbox("Participant", get_participants())
                 pts_add = st.number_input("Points bonus", value=0, step=1)
                 if st.form_submit_button("Ajouter"):
-                    if (
-                        "bonus" not in st.session_state.bonus.columns
-                        or st.session_state.bonus.empty
-                    ):
-                        st.session_state.bonus = pd.DataFrame(
-                            columns=["Participant", "Points Bonus"]
-                        )
-                    ex_b = st.session_state.bonus[
-                        st.session_state.bonus["Participant"] == p_c
-                    ].index
-                    if not ex_b.empty:
-                        st.session_state.bonus.loc[
-                            ex_b[0], "Points Bonus"
-                        ] = int(st.session_state.bonus.loc[ex_b[0], "Points Bonus"]) + int(pts_add)
-                    else:
-                        st.session_state.bonus = pd.concat(
-                            [
-                                st.session_state.bonus,
-                                pd.DataFrame(
-                                    {
-                                        "Participant": [p_c],
-                                        "Points Bonus": [int(pts_add)],
-                                    }
-                                ),
-                            ],
-                            ignore_index=True,
-                        )
-                    sauvegarder_donnees()
+                    ajouter_points_bonus(p_c, int(pts_add))
                     st.success("Ajouté !")
                     st.rerun()
     elif mdp_adm != "":
