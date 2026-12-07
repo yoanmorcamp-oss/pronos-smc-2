@@ -28,6 +28,7 @@ EFFECTIF_SMC = [
 ]
 
 FICHIER_JSON = "donnees_pronos.json"
+FICHIER_AUDIO = "chant_smc.mp3"
 
 
 def _afficher_logo_centre(chemin_logo: str = "logo.png"):
@@ -44,6 +45,41 @@ def _afficher_logo_centre(chemin_logo: str = "logo.png"):
                     alt="Logo SMC"
                     style="display: block; margin: 0 auto; width: 140px; max-width: 45vw; height: auto;"
                 />
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    except Exception:
+        pass
+
+
+def _afficher_ambiance_audio(chemin_audio: str = FICHIER_AUDIO):
+    """Affiche un lecteur audio discret et centré si un fichier MP3/OGG est présent."""
+    if not chemin_audio or not os.path.exists(chemin_audio):
+        return
+    try:
+        ext = os.path.splitext(chemin_audio)[1].lower().lstrip(".")
+        mime = "audio/mpeg" if ext == "mp3" else f"audio/{ext or 'mpeg'}"
+        with open(chemin_audio, "rb") as f:
+            b64_audio = base64.b64encode(f.read()).decode("utf-8")
+
+        st.markdown(
+            f"""
+            <div style="
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                margin: 4px auto 16px auto;
+                max-width: 420px;
+                text-align: center;
+            ">
+                <div style="font-size: 0.85rem; font-weight: 700; color: #002D62; margin-bottom: 4px;">
+                    📣 Ambiance tribune SMC
+                </div>
+                <audio controls preload="none" style="width: 100%; max-width: 340px; height: 36px;">
+                    <source src="data:{mime};base64,{b64_audio}" type="{mime}">
+                </audio>
             </div>
             """,
             unsafe_allow_html=True,
@@ -532,6 +568,7 @@ st.markdown(
 )
 
 afficher_bandeau_saison_2026_2027(st.session_state.get("joueur_actif", ""))
+_afficher_ambiance_audio(FICHIER_AUDIO)
 
 menu = st.sidebar.radio(
     "📌 Navigation",
