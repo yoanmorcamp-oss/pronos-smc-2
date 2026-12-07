@@ -39,11 +39,11 @@ def _afficher_logo_centre(chemin_logo: str = "logo.png"):
             b64 = base64.b64encode(f.read()).decode("utf-8")
         st.markdown(
             f"""
-            <div style="width: 100%; display: flex; justify-content: center; margin: 0 auto 0.25rem auto;">
+            <div style="width: 100%; display: flex; justify-content: center; margin: 1.2rem auto 0.35rem auto;">
                 <img
                     src="data:image/png;base64,{b64}"
                     alt="Logo SMC"
-                    style="display: block; margin: 0 auto; width: 140px; max-width: 45vw; height: auto;"
+                    style="display: block; margin: 0 auto; width: 145px; max-width: 48vw; height: auto;"
                 />
             </div>
             """,
@@ -617,7 +617,7 @@ st.markdown(
         }
         .block-container {
             max-width: 1050px;
-            padding-top: 1.5rem;
+            padding-top: 2.75rem;
             padding-left: 1rem;
             padding-right: 1rem;
             margin: 0 auto !important;
@@ -640,7 +640,7 @@ st.markdown(
         }
         @media (max-width: 640px) {
             .block-container {
-                padding-top: 1rem !important;
+                padding-top: 2.25rem !important;
                 padding-left: 0.75rem !important;
                 padding-right: 0.75rem !important;
             }
