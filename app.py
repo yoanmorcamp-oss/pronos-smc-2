@@ -320,11 +320,11 @@ def afficher_bandeau_saison_2026_2027(joueur_connecte: str = ""):
                 background-color: #e8f1fb;
                 color: #002D62;
                 border-radius: 10px;
-                padding: 12px 18px;
+                padding: 12px 16px;
                 margin: 8px auto 18px auto;
                 max-width: 760px;
                 text-align: center;
-                font-size: 1rem;
+                font-size: 0.98rem;
                 box-shadow: 0 1px 3px rgba(0, 45, 98, 0.08);
             ">
                 {texte_complet}
@@ -347,7 +347,6 @@ def afficher_feedback_resultat_unique(joueur: str):
     if matchs_avec_res.empty:
         return
 
-    # On ne garde que le dernier match terminé enregistré
     m_row = matchs_avec_res.iloc[-1]
 
     id_m = str(m_row.get("ID Match", "")).strip()
@@ -423,15 +422,15 @@ def afficher_feedback_resultat_unique(joueur: str):
             color: #002D62;
             border-left: 7px solid {bordure};
             border-radius: 14px;
-            padding: 22px 26px;
+            padding: 20px 22px;
             margin: 14px auto 22px auto;
             max-width: 860px;
             text-align: center;
             box-shadow: 0 4px 14px rgba(0, 45, 98, 0.12);
         ">
-            <div style="font-size: 2.2rem; line-height: 1.2; margin-bottom: 6px;">{emoji}</div>
-            <div style="font-size: 1.45rem; font-weight: 800; margin-bottom: 8px;">{titre}</div>
-            <div style="font-size: 1.15rem; line-height: 1.4;">{detail}</div>
+            <div style="font-size: 2.1rem; line-height: 1.2; margin-bottom: 6px;">{emoji}</div>
+            <div style="font-size: 1.35rem; font-weight: 800; margin-bottom: 8px;">{titre}</div>
+            <div style="font-size: 1.1rem; line-height: 1.4;">{detail}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -451,29 +450,75 @@ except Exception:
 st.markdown(
     """
     <style>
-        .stApp { background-color: #f4f6f9; color: #002D62; }
-        h1 { color: #002D62 !important; font-weight: 800; }
-        .block-container { max-width: 1050px; padding-top: 2rem; margin: auto; }
+        .stApp {
+            background-color: #f4f6f9 !important;
+            color: #002D62 !important;
+        }
+        h1, h2, h3, .stMarkdown p, .stMarkdown li, span {
+            color: #002D62;
+        }
+        label, .stWidgetLabel, .stSelectbox label, .stTextInput label, .stMultiSelect label {
+            color: #002D62 !important;
+            font-weight: 700 !important;
+            opacity: 1 !important;
+        }
+        .block-container {
+            max-width: 1050px;
+            padding-top: 1.5rem;
+            padding-left: 1rem;
+            padding-right: 1rem;
+            margin: 0 auto !important;
+        }
+        .titre-smc {
+            text-align: center;
+            margin-top: 0.5rem;
+            margin-bottom: 0.25rem;
+            font-size: clamp(1.25rem, 4.2vw, 2.35rem);
+            font-weight: 800;
+            color: #002D62 !important;
+            line-height: 1.25;
+        }
+        .saison-smc {
+            text-align: center;
+            color: #E30613 !important;
+            font-weight: 800;
+            font-size: 1.05rem;
+            margin-bottom: 0.75rem;
+        }
+        @media (max-width: 640px) {
+            .block-container {
+                padding-top: 1rem !important;
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+            }
+        }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-_, col_logo, _ = st.columns([2, 1, 2])
-with col_logo:
+# Logo centré sur mobile comme sur PC
+if os.path.exists("logo.png"):
+    st.markdown(
+        """
+        <div style="display: flex; justify-content: center; align-items: center; width: 100%; margin: 0 auto 0.2rem auto;">
+            <img src="app/static/logo.png" alt="Logo SMC" style="width: 135px; max-width: 45vw; height: auto; display: block; margin: 0 auto;" onerror="this.style.display='none'">
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    # Secours si app/static n'est pas servi directement par Streamlit Cloud
     try:
-        st.markdown("<div style='display: flex; justify-content: center;'>", unsafe_allow_html=True)
-        st.image("logo.png", width=150)
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.image("logo.png", width=135)
     except Exception:
         pass
 
 st.markdown(
-    "<h1 style='text-align: center; margin-top: 0.4rem;'>🔴🔵 CONCOURS DE PRONOS - SMC 🔴🔵</h1>",
+    "<div class='titre-smc'>🔴🔵 CONCOURS DE PRONOS - SMC 🔴🔵</div>",
     unsafe_allow_html=True,
 )
 st.markdown(
-    "<p style='text-align: center; color: #E30613; font-weight: bold; margin-bottom: 0.6rem;'>Saison 2026-2027</p>",
+    "<div class='saison-smc'>Saison 2026-2027</div>",
     unsafe_allow_html=True,
 )
 
