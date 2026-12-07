@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 import json
 import os
 from zoneinfo import ZoneInfo
@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 from github import Github, GithubException
 
+# --- CONFIGURATION DE LA PAGE ---
 st.set_page_config(
     page_title="Pronos SMC - Saison 2026-2027",
     page_icon="logo.png",
@@ -14,6 +15,7 @@ st.set_page_config(
 
 MOT_DE_PASSE_ADMIN = "yoan"
 PARTICIPANTS_INITIAUX = ["Nathéo", "Adri", "Allan", "Jo", "Vincent", "Tony", "Yoan"]
+FUSEAU_HORAIRE = ZoneInfo("Europe/Paris")
 
 EFFECTIF_SMC = [
     "Anthony Mandréa", "Yannis Clémentia", "Parfait Mandanda", "Nassim Titebah",
@@ -77,6 +79,23 @@ def ajouter_points_bonus(participant: str, points: int):
     sauvegarder_donnees()
 
 
+def est_match_ouvert(row) -> bool:
+    res = str(row.get("Résultat", "")).strip()
+    if res != "" and res.lower() != "nan":
+        return False
+
+    date_str = str(row.get("Date", "")).strip()
+    heure_str = str(row.get("Heure", "")).strip() or "00:00"
+    try:
+        fmt = "%Y-%m-%d %H:%M:%S" if len(heure_str.split(":")) == 3 else "%Y-%m-%d %H:%M"
+        dt_match = datetime.strptime(f"{date_str} {heure_str}", fmt).replace(tzinfo=FUSEAU_HORAIRE)
+        maintenant = datetime.now(FUSEAU_HORAIRE)
+        return maintenant < dt_match
+    except Exception:
+        return True
+
+
+# --- GITHUB / DONNÉES ---
 def get_github_repo():
     try:
         if "GITHUB_TOKEN" in st.secrets:
@@ -288,6 +307,7 @@ def get_participants():
     return sorted(list(tous))
 
 
+# --- 1. FAIRE MON PRONO ---
 if menu == "📝 Faire mon Prono":
     st.header("✍️ Enregistrer ton Pronostic")
 
@@ -298,7 +318,11 @@ if menu == "📝 Faire mon Prono":
     if st.session_state.matchs.empty:
         st.warning("⚠️ Aucun match trouvé. Va dans l'Espace Admin pour créer un match !")
     else:
-        matchs_visibles = st.session_state.matchs["ID Match"].tolist()
+        matchs_ouverts = st.session_state.matchs[
+            st.session_state.matchs.apply(est_match_ouvert, axis=1)
+        ]
+        matchs_visibles = matchs_ouverts["ID Match"].tolist()
+
         choix_p = st.selectbox("Pseudo", get_participants() + ["➕ Nouveau"])
 
         nom_u, acces = "", False
@@ -338,79 +362,85 @@ if menu == "📝 Faire mon Prono":
                     st.error("Incorrect.")
 
         if acces and nom_u:
-            match_c = st.selectbox("Sélectionne le match", matchs_visibles)
-            existing = st.session_state.pronos[
-                (st.session_state.pronos["Participant"] == nom_u)
-                & (st.session_state.pronos["Match"] == match_c)
-            ]
-
-            if not existing.empty:
-                r = existing.iloc[0]
+            if not matchs_visibles:
                 st.info(
-                    f"📌 Prono actuel — 1N2 : **{r['Prono (1N2)']}** | Score : **{r['Score']}** | Buteur : **{r['Buteur']}**"
+                    "⏳ Aucun match ouvert aux pronostics pour le moment (matchs déjà clôturés ou coup d'envoi déjà donné)."
                 )
+            else:
+                match_c = st.selectbox("Sélectionne le match", matchs_visibles)
+                existing = st.session_state.pronos[
+                    (st.session_state.pronos["Participant"] == nom_u)
+                    & (st.session_state.pronos["Match"] == match_c)
+                ]
 
-            p_1n2 = st.selectbox("1N2", ["1 (Victoire Caen)", "N (Nul)", "2 (Défaite)"])
-            p_score = st.text_input("Score exact (ex: 2-0)")
-            buteurs_sel = st.multiselect("Buteurs", EFFECTIF_SMC)
-            double_sel = st.selectbox("Doublé ?", ["Aucun"] + buteurs_sel)
-
-            if st.button("Valider mon Prono 🚀"):
-                c_clean = p_1n2.split()[0]
-                b_str = ", ".join(buteurs_sel) if buteurs_sel else "Aucun"
-                score_clean = p_score.strip() if p_score.strip() else "-"
                 if not existing.empty:
-                    idx = existing.index[0]
-                    st.session_state.pronos.loc[
-                        idx, ["Prono (1N2)", "Score", "Buteur", "Doublé ?"]
-                    ] = [c_clean, score_clean, b_str, double_sel]
-                else:
-                    new_r = pd.DataFrame(
-                        {
-                            "Participant": [nom_u],
-                            "Match": [match_c],
-                            "Prono (1N2)": [c_clean],
-                            "Score": [score_clean],
-                            "Buteur": [b_str],
-                            "Doublé ?": [double_sel],
-                            "Points": [0],
-                        }
+                    r = existing.iloc[0]
+                    st.info(
+                        f"📌 Prono actuel — 1N2 : **{r['Prono (1N2)']}** | Score : **{r['Score']}** | Buteur : **{r['Buteur']}**"
                     )
-                    st.session_state.pronos = pd.concat(
-                        [st.session_state.pronos, new_r], ignore_index=True
+
+                p_1n2 = st.selectbox("1N2", ["1 (Victoire Caen)", "N (Nul)", "2 (Défaite)"])
+                p_score = st.text_input("Score exact (ex: 2-0)")
+                buteurs_sel = st.multiselect("Buteurs", EFFECTIF_SMC)
+                double_sel = st.selectbox("Doublé ?", ["Aucun"] + buteurs_sel)
+
+                if st.button("Valider mon Prono 🚀"):
+                    c_clean = p_1n2.split()[0]
+                    b_str = ", ".join(buteurs_sel) if buteurs_sel else "Aucun"
+                    score_clean = p_score.strip() if p_score.strip() else "-"
+                    if not existing.empty:
+                        idx = existing.index[0]
+                        st.session_state.pronos.loc[
+                            idx, ["Prono (1N2)", "Score", "Buteur", "Doublé ?"]
+                        ] = [c_clean, score_clean, b_str, double_sel]
+                    else:
+                        new_r = pd.DataFrame(
+                            {
+                                "Participant": [nom_u],
+                                "Match": [match_c],
+                                "Prono (1N2)": [c_clean],
+                                "Score": [score_clean],
+                                "Buteur": [b_str],
+                                "Doublé ?": [double_sel],
+                                "Points": [0],
+                            }
+                        )
+                        st.session_state.pronos = pd.concat(
+                            [st.session_state.pronos, new_r], ignore_index=True
+                        )
+                    calculer_points(sauvegarder=True)
+                    st.session_state.message_validation = (
+                        f"✅ Pronostic validé pour **{nom_u}** sur **{match_c}** "
+                        f"(1N2 : **{c_clean}**, Score : **{score_clean}**, Buteurs : **{b_str}**, Doublé : **{double_sel}**)."
                     )
-                calculer_points(sauvegarder=True)
-                st.session_state.message_validation = (
-                    f"✅ Pronostic validé pour **{nom_u}** sur **{match_c}** "
-                    f"(1N2 : **{c_clean}**, Score : **{score_clean}**, Buteurs : **{b_str}**, Doublé : **{double_sel}**)."
+                    st.rerun()
+
+                st.markdown("---")
+                st.subheader(f"📊 Suivi des validations pour le match : {match_c}")
+                st.caption("Seul le statut de validation est visible ici ; les choix restent confidentiels.")
+                tous_participants = get_participants()
+                pronos_match = (
+                    st.session_state.pronos[st.session_state.pronos["Match"] == match_c]
+                    if not st.session_state.pronos.empty
+                    and "Match" in st.session_state.pronos.columns
+                    else pd.DataFrame()
                 )
-                st.rerun()
+                ont_prono = (
+                    pronos_match["Participant"].tolist()
+                    if not pronos_match.empty
+                    and "Participant" in pronos_match.columns
+                    else []
+                )
+                suivi_rows = [
+                    {
+                        "Participant": p,
+                        "Statut": "✅ A pronostiqué 🎯" if p in ont_prono else "❌ En attente ⏳",
+                    }
+                    for p in tous_participants
+                ]
+                st.dataframe(pd.DataFrame(suivi_rows), use_container_width=True)
 
-            st.markdown("---")
-            st.subheader(f"📊 Suivi des validations pour le match : {match_c}")
-            st.caption("Seul le statut de validation est visible ici ; les choix restent confidentiels.")
-            tous_participants = get_participants()
-            pronos_match = (
-                st.session_state.pronos[st.session_state.pronos["Match"] == match_c]
-                if not st.session_state.pronos.empty
-                and "Match" in st.session_state.pronos.columns
-                else pd.DataFrame()
-            )
-            ont_prono = (
-                pronos_match["Participant"].tolist()
-                if not pronos_match.empty
-                and "Participant" in pronos_match.columns
-                else []
-            )
-            suivi_rows = [
-                {
-                    "Participant": p,
-                    "Statut": "✅ A pronostiqué 🎯" if p in ont_prono else "❌ En attente ⏳",
-                }
-                for p in tous_participants
-            ]
-            st.dataframe(pd.DataFrame(suivi_rows), use_container_width=True)
-
+# --- 2. CLASSEMENT ---
 elif menu == "🏆 Classement":
     st.header("🏆 Classement Général")
     try:
@@ -450,10 +480,12 @@ elif menu == "🏆 Classement":
     else:
         st.info("Classement vide.")
 
+# --- 3. PARTICIPANTS ---
 elif menu == "👥 Participants":
     st.header("👥 Participants")
     st.write(", ".join(get_participants()))
 
+# --- 4. ESPACE ADMIN ---
 elif menu == "⚙️ Espace Admin":
     st.header("⚙️ Espace Organisateur")
     mdp_adm = st.text_input("Mot de passe admin :", type="password")
