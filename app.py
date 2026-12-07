@@ -292,7 +292,7 @@ def _joueur_a_deja_prono_match(joueur: str, id_match: str) -> bool:
 
 
 def afficher_bandeau_saison_2026_2027(joueur_connecte: str = ""):
-    """Affiche 'Prono à valider : <Match>' sous Saison 2026-2027 tant que le match
+    """Affiche 'Prono à valider : <Match>' centré sous Saison 2026-2027 tant que le match
     n'a pas commencé et que le joueur connecté n'a pas encore validé son prono.
     """
     if st.session_state.matchs.empty:
@@ -311,8 +311,28 @@ def afficher_bandeau_saison_2026_2027(joueur_connecte: str = ""):
 
         date_m = str(row_m.get("Date", "")).strip()
         heure_m = str(row_m.get("Heure", "")).strip()
-        infos_horaire = f"  Limite : **{date_m} {heure_m}**".strip() if (date_m or heure_m) else ""
-        st.info(f"⚽ **Prono à valider : {id_m}**  {infos_horaire}")
+        infos_horaire = f"Limite : <b>{date_m} {heure_m}</b>".strip() if (date_m or heure_m) else ""
+        texte_complet = f"⚽ <b>Prono à valider : {id_m}</b>   {infos_horaire}".strip()
+
+        st.markdown(
+            f"""
+            <div style="
+                background-color: #e8f1fb;
+                color: #002D62;
+                border-radius: 10px;
+                padding: 12px 18px;
+                margin: 8px auto 18px auto;
+                max-width: 760px;
+                text-align: center;
+                font-size: 1rem;
+                box-shadow: 0 1px 3px rgba(0, 45, 98, 0.08);
+            ">
+                {texte_complet}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
 
 def afficher_feedback_resultat_unique(joueur: str):
     """Affiche le message de félicitations ou de chambrage une seule fois
@@ -394,23 +414,31 @@ except Exception:
     pass
 
 st.markdown(
-    "<style>.stApp { background-color: #f4f6f9; color: #002D62; } h1 { color: #002D62 !important; font-weight: 800; }</style>",
+    """
+    <style>
+        .stApp { background-color: #f4f6f9; color: #002D62; }
+        h1 { color: #002D62 !important; font-weight: 800; }
+        .block-container { max-width: 1050px; padding-top: 2rem; margin: auto; }
+    </style>
+    """,
     unsafe_allow_html=True,
 )
 
-col1, col2, col3 = st.columns([1, 1, 1])
-with col2:
+_, col_logo, _ = st.columns([2, 1, 2])
+with col_logo:
     try:
+        st.markdown("<div style='display: flex; justify-content: center;'>", unsafe_allow_html=True)
         st.image("logo.png", width=150)
+        st.markdown("</div>", unsafe_allow_html=True)
     except Exception:
         pass
 
 st.markdown(
-    "<h1 style='text-align: center;'>⚽ CONCOURS DE PRONOS - SMC 🔴🔵</h1>",
+    "<h1 style='text-align: center; margin-top: 0.4rem;'>⚽ CONCOURS DE PRONOS - SMC 🔴🔵</h1>",
     unsafe_allow_html=True,
 )
 st.markdown(
-    "<p style='text-align: center; color: #E30613; font-weight: bold;'>Saison 2026-2027</p>",
+    "<p style='text-align: center; color: #E30613; font-weight: bold; margin-bottom: 0.6rem;'>Saison 2026-2027</p>",
     unsafe_allow_html=True,
 )
 
@@ -686,3 +714,9 @@ elif menu == "⚙️ Espace Admin":
                     st.rerun()
     elif mdp_adm != "":
         st.error("Incorrect.")
+```[cite: 1]
+
+### Vérification simple
+1. Recharge la page : le logo, le titre, `Saison 2026-2027` et le bandeau `Prono à valider` sont centrés.
+2. Connecte-toi avec un profil qui a déjà pronostiqué sur le match ouvert : le bandeau disparaît pour lui.
+3. Si un résultat est enregistré sur un match joué par ce joueur, son message de félicitations ou chambrage s'affiche une fois jusqu'au clic sur **Vu, ne plus afficher**.
