@@ -434,7 +434,7 @@ with col_logo:
         pass
 
 st.markdown(
-    "<h1 style='text-align: center; margin-top: 0.4rem;'>⚽ CONCOURS DE PRONOS - SMC 🔴🔵</h1>",
+    "<h1 style='text-align: center; margin-top: 0.4rem;'>🔴🔵 CONCOURS DE PRONOS - SMC 🔴🔵</h1>",
     unsafe_allow_html=True,
 )
 st.markdown(
@@ -714,4 +714,3 @@ elif menu == "⚙️ Espace Admin":
                     st.rerun()
     elif mdp_adm != "":
         st.error("Incorrect.")
-
