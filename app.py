@@ -88,6 +88,100 @@ def _afficher_ambiance_audio(chemin_audio: str = FICHIER_AUDIO):
         pass
 
 
+def _afficher_animation_noel(forcer_active: bool = False):
+    """Affiche une animation de Noël (flocons + Père Noël) en décembre."""
+    est_decembre = datetime.now(FUSEAU_HORAIRE).month == 12
+    if not (forcer_active or est_decembre):
+        return
+
+    st.markdown(
+        """
+        <style>
+            .noel-layer {
+                position: fixed;
+                inset: 0;
+                width: 100vw;
+                height: 100vh;
+                pointer-events: none;
+                z-index: 9998;
+                overflow: hidden;
+            }
+            .flocon {
+                position: fixed;
+                top: -2rem;
+                color: #ffffff;
+                text-shadow: 0 0 6px rgba(0, 45, 98, 0.35);
+                user-select: none;
+                pointer-events: none;
+                animation-name: chute-flocon;
+                animation-timing-function: linear;
+                animation-iteration-count: infinite;
+            }
+            @keyframes chute-flocon {
+                0% {
+                    transform: translate3d(0, -10vh, 0) rotate(0deg);
+                    opacity: 0.9;
+                }
+                50% {
+                    transform: translate3d(18px, 50vh, 0) rotate(180deg);
+                    opacity: 0.95;
+                }
+                100% {
+                    transform: translate3d(-12px, 108vh, 0) rotate(360deg);
+                    opacity: 0.65;
+                }
+            }
+            .pere-noel-anim {
+                position: fixed;
+                top: 14%;
+                left: -120px;
+                font-size: clamp(2rem, 5vw, 3rem);
+                user-select: none;
+                pointer-events: none;
+                z-index: 9999;
+                animation: traîneau-noel 14s linear infinite;
+            }
+            @keyframes traîneau-noel {
+                0% {
+                    transform: translate3d(-10vw, 0px, 0) rotate(-3deg);
+                }
+                25% {
+                    transform: translate3d(25vw, -10px, 0) rotate(3deg);
+                }
+                50% {
+                    transform: translate3d(55vw, 6px, 0) rotate(-3deg);
+                }
+                75% {
+                    transform: translate3d(85vw, -8px, 0) rotate(3deg);
+                }
+                100% {
+                    transform: translate3d(115vw, 0px, 0) rotate(-2deg);
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .flocon, .pere-noel-anim {
+                    animation: none !important;
+                }
+            }
+        </style>
+
+        <div class="noel-layer" aria-hidden="true">
+            <div class="flocon" style="left: 5%; font-size: 1rem; animation-duration: 9s; animation-delay: 0s;">❄</div>
+            <div class="flocon" style="left: 14%; font-size: 1.35rem; animation-duration: 11s; animation-delay: -3s;">❅</div>
+            <div class="flocon" style="left: 24%; font-size: 0.9rem; animation-duration: 8.5s; animation-delay: -5s;">❄</div>
+            <div class="flocon" style="left: 35%; font-size: 1.45rem; animation-duration: 12s; animation-delay: -2s;">❆</div>
+            <div class="flocon" style="left: 46%; font-size: 1.05rem; animation-duration: 9.5s; animation-delay: -7s;">❄</div>
+            <div class="flocon" style="left: 58%; font-size: 1.3rem; animation-duration: 10.5s; animation-delay: -4s;">❅</div>
+            <div class="flocon" style="left: 69%; font-size: 0.95rem; animation-duration: 8s; animation-delay: -6s;">❄</div>
+            <div class="flocon" style="left: 80%; font-size: 1.4rem; animation-duration: 11.5s; animation-delay: -1s;">❆</div>
+            <div class="flocon" style="left: 91%; font-size: 1.1rem; animation-duration: 9.2s; animation-delay: -8s;">❄</div>
+            <div class="pere-noel-anim">🎅🛷</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def _nettoyer_df_bonus(df_bonus):
     if df_bonus is None or df_bonus.empty:
         return pd.DataFrame(columns=["Participant", "Points Bonus"])
@@ -569,6 +663,7 @@ st.markdown(
 
 afficher_bandeau_saison_2026_2027(st.session_state.get("joueur_actif", ""))
 _afficher_ambiance_audio(FICHIER_AUDIO)
+_afficher_animation_noel()
 
 menu = st.sidebar.radio(
     "📌 Navigation",
