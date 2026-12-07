@@ -598,7 +598,10 @@
         }
     ],
     "bonus": [
-        {}
+        {
+            "Participant": "",
+            "Points Bonus": 0
+        }
     ],
     "passwords": {
         "Yoan": "ayrton88",
