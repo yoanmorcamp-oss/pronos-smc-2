@@ -645,7 +645,8 @@
     },
     "feedbacks_vus": {
         "Yoan": [
-            "SMC-Cannes::2::0-3"
+            "SMC-Cannes::2::0-3",
+            "Amiens-SMC::2::2-1"
         ]
     }
 }
