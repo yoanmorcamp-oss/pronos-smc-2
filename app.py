@@ -335,8 +335,9 @@ def afficher_bandeau_saison_2026_2027(joueur_connecte: str = ""):
 
 
 def afficher_feedback_resultat_unique(joueur: str):
-    """Affiche le message de félicitations ou de chambrage une seule fois
-    lors de la première connexion du joueur après publication d'un résultat.
+    """Affiche le message de félicitations ou de chambrage EN GRAND une seule fois
+    après connexion (nom + mot de passe validés), avant de passer au prono, puis le marque
+    comme déjà affiché pour qu'il ne reparaisse plus.
     """
     if not joueur or st.session_state.matchs.empty or st.session_state.pronos.empty:
         return
@@ -368,7 +369,8 @@ def afficher_feedback_resultat_unique(joueur: str):
             continue
 
         jeton_res = f"{id_m}::{res_reel}::{score_reel}"
-        if jeton_res in vus_joueur or f"{joueur}::{jeton_res}" in vus_session:
+        cle_session = f"{joueur}::{jeton_res}"
+        if jeton_res in vus_joueur or cle_session in vus_session:
             continue
 
         prono_j = st.session_state.pronos[
@@ -389,22 +391,56 @@ def afficher_feedback_resultat_unique(joueur: str):
 
         score_txt = f" ({score_reel})" if score_reel else ""
         if pts >= 10:
-            message = f"🏆 **Énorme coup {joueur} sur {id_m}{score_txt} !** Tu empoches **{pts} pts** — le classement tremble !"
+            emoji = "🏆"
+            titre = f"Énorme coup {joueur} sur {id_m}{score_txt} !"
+            detail = f"Tu empoches <b>{pts} pts</b> — le classement tremble !"
+            bordure = "#1b7f4b"
+            fond = "#eaf7ef"
         elif doubler_rate:
-            message = f"😬 **Chambrage pour {joueur} sur {id_m}{score_txt} !** Le doublé annoncé sur *{p_double}* n'est pas tombé (**{pts} pts**)."
+            emoji = "😬"
+            titre = f"Chambrage pour {joueur} sur {id_m}{score_txt} !"
+            detail = f"Le doublé annoncé sur <i>{p_double}</i> n'est pas tombé (<b>{pts} pts</b>)."
+            bordure = "#c97a00"
+            fond = "#fff7e6"
         elif pts == 0:
-            message = f"😂 **0 pointé pour {joueur} sur {id_m}{score_txt}...** Le coach de Caen n'avait pas prévu ça, revanche au prochain match !"
+            emoji = "😂"
+            titre = f"0 pointé pour {joueur} sur {id_m}{score_txt}..."
+            detail = "Le coach de Caen n'avait pas prévu ça, revanche au prochain match !"
+            bordure = "#E30613"
+            fond = "#fdecee"
         else:
-            message = f"👏 **Bien joué {joueur} sur {id_m}{score_txt} !** Tu marques **{pts} pts** sur ce match."
+            emoji = "👏"
+            titre = f"Bien joué {joueur} sur {id_m}{score_txt} !"
+            detail = f"Tu marques <b>{pts} pts</b> sur ce match."
+            bordure = "#002D62"
+            fond = "#e8f1fb"
 
-        with st.container(border=True):
-            st.write(message)
-            if st.button("Vu, ne plus afficher", key=f"vu_fb_{joueur}_{id_m}_{res_reel}"):
-                vus_session.add(f"{joueur}::{jeton_res}")
-                if jeton_res not in vus_joueur:
-                    vus_joueur.append(jeton_res)
-                sauvegarder_donnees()
-                st.rerun()
+        st.markdown(
+            f"""
+            <div style="
+                background-color: {fond};
+                color: #002D62;
+                border-left: 7px solid {bordure};
+                border-radius: 14px;
+                padding: 22px 26px;
+                margin: 14px auto 22px auto;
+                max-width: 860px;
+                text-align: center;
+                box-shadow: 0 4px 14px rgba(0, 45, 98, 0.12);
+            ">
+                <div style="font-size: 2.2rem; line-height: 1.2; margin-bottom: 6px;">{emoji}</div>
+                <div style="font-size: 1.45rem; font-weight: 800; margin-bottom: 8px;">{titre}</div>
+                <div style="font-size: 1.15rem; line-height: 1.4;">{detail}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        # Marque le message comme déjà affiché une fois
+        vus_session.add(cle_session)
+        if jeton_res not in vus_joueur:
+            vus_joueur.append(jeton_res)
+            sauvegarder_donnees()
         break
 
 
