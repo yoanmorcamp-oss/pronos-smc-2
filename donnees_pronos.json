@@ -643,5 +643,9 @@
         "Lucky": "Malherbe14114!",
         "Lucky14": "Malherbe14114!"
     },
-    "feedbacks_vus": {}
+    "feedbacks_vus": {
+        "Yoan": [
+            "SMC-Cannes::2::0-3"
+        ]
+    }
 }
