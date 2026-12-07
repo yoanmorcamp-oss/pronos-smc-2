@@ -161,6 +161,14 @@ def charger_donnees():
     return df_matchs, df_pronos, df_bonus, passwords, feedbacks_vus
 
 
+def _get_feedbacks_vus_dict() -> dict:
+    fv = st.session_state.get("feedbacks_vus")
+    if not isinstance(fv, dict):
+        fv = {}
+        st.session_state.feedbacks_vus = fv
+    return fv
+
+
 def sauvegarder_donnees():
     st.session_state.bonus = _nettoyer_df_bonus(st.session_state.bonus)
     if not st.session_state.pronos.empty and "Participant" in st.session_state.pronos.columns:
@@ -172,7 +180,7 @@ def sauvegarder_donnees():
         "pronos": st.session_state.pronos.to_dict(orient="records"),
         "bonus": st.session_state.bonus.to_dict(orient="records"),
         "passwords": st.session_state.passwords,
-        "feedbacks_vus": st.session_state.get("feedbacks_vus", {}),
+        "feedbacks_vus": _get_feedbacks_vus_dict(),
     }
     json_str = json.dumps(data, ensure_ascii=False, indent=4)
     with open(FICHIER_JSON, "w", encoding="utf-8") as f:
@@ -198,6 +206,8 @@ if "init" not in st.session_state:
     st.session_state.passwords = pw
     st.session_state.feedbacks_vus = fv
     st.session_state.init = True
+
+_get_feedbacks_vus_dict()
 
 if "message_validation" not in st.session_state:
     st.session_state.message_validation = ""
@@ -318,7 +328,10 @@ def afficher_feedback_resultat_unique(joueur: str):
     if matchs_avec_res.empty:
         return
 
-    vus_joueur = st.session_state.feedbacks_vus.setdefault(joueur, [])
+    fv_dict = _get_feedbacks_vus_dict()
+    if not isinstance(fv_dict.get(joueur), list):
+        fv_dict[joueur] = []
+    vus_joueur = fv_dict[joueur]
     vus_session = st.session_state.setdefault("feedbacks_vus_session", set())
 
     for _, m_row in matchs_avec_res.iloc[::-1].iterrows():
