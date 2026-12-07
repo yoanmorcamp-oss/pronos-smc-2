@@ -109,8 +109,8 @@ def _afficher_animation_noel(forcer_active: bool = False):
             .flocon {
                 position: fixed;
                 top: -2rem;
-                color: #ffffff;
-                text-shadow: 0 0 6px rgba(0, 45, 98, 0.35);
+                color: #1d5fa7;
+                text-shadow: 0 0 4px #ffffff, 0 1px 3px rgba(0, 45, 98, 0.35);
                 user-select: none;
                 pointer-events: none;
                 animation-name: chute-flocon;
@@ -128,7 +128,7 @@ def _afficher_animation_noel(forcer_active: bool = False):
                 }
                 100% {
                     transform: translate3d(-12px, 108vh, 0) rotate(360deg);
-                    opacity: 0.65;
+                    opacity: 0.7;
                 }
             }
             .pere-noel-anim {
@@ -166,15 +166,15 @@ def _afficher_animation_noel(forcer_active: bool = False):
         </style>
 
         <div class="noel-layer" aria-hidden="true">
-            <div class="flocon" style="left: 5%; font-size: 1rem; animation-duration: 9s; animation-delay: 0s;">❄</div>
-            <div class="flocon" style="left: 14%; font-size: 1.35rem; animation-duration: 11s; animation-delay: -3s;">❅</div>
-            <div class="flocon" style="left: 24%; font-size: 0.9rem; animation-duration: 8.5s; animation-delay: -5s;">❄</div>
-            <div class="flocon" style="left: 35%; font-size: 1.45rem; animation-duration: 12s; animation-delay: -2s;">❆</div>
-            <div class="flocon" style="left: 46%; font-size: 1.05rem; animation-duration: 9.5s; animation-delay: -7s;">❄</div>
-            <div class="flocon" style="left: 58%; font-size: 1.3rem; animation-duration: 10.5s; animation-delay: -4s;">❅</div>
-            <div class="flocon" style="left: 69%; font-size: 0.95rem; animation-duration: 8s; animation-delay: -6s;">❄</div>
-            <div class="flocon" style="left: 80%; font-size: 1.4rem; animation-duration: 11.5s; animation-delay: -1s;">❆</div>
-            <div class="flocon" style="left: 91%; font-size: 1.1rem; animation-duration: 9.2s; animation-delay: -8s;">❄</div>
+            <div class="flocon" style="left: 5%; font-size: 1.05rem; animation-duration: 9s; animation-delay: 0s;">❄</div>
+            <div class="flocon" style="left: 14%; font-size: 1.4rem; animation-duration: 11s; animation-delay: -3s;">❅</div>
+            <div class="flocon" style="left: 24%; font-size: 0.95rem; animation-duration: 8.5s; animation-delay: -5s;">❄</div>
+            <div class="flocon" style="left: 35%; font-size: 1.5rem; animation-duration: 12s; animation-delay: -2s;">❆</div>
+            <div class="flocon" style="left: 46%; font-size: 1.1rem; animation-duration: 9.5s; animation-delay: -7s;">❄</div>
+            <div class="flocon" style="left: 58%; font-size: 1.35rem; animation-duration: 10.5s; animation-delay: -4s;">❅</div>
+            <div class="flocon" style="left: 69%; font-size: 1rem; animation-duration: 8s; animation-delay: -6s;">❄</div>
+            <div class="flocon" style="left: 80%; font-size: 1.45rem; animation-duration: 11.5s; animation-delay: -1s;">❆</div>
+            <div class="flocon" style="left: 91%; font-size: 1.15rem; animation-duration: 9.2s; animation-delay: -8s;">❄</div>
             <div class="pere-noel-anim">🎅🛷</div>
         </div>
         """,
