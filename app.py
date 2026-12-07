@@ -311,7 +311,7 @@ def afficher_bandeau_saison_2026_2027(joueur_connecte: str = ""):
 
         date_m = str(row_m.get("Date", "")).strip()
         heure_m = str(row_m.get("Heure", "")).strip()
-       infos_horaire = f"  Limite : **{date_m} {heure_m}**".strip() if (date_m or heure_m) else ""
+        infos_horaire = f"  Limite : **{date_m} {heure_m}**".strip() if (date_m or heure_m) else ""
         st.info(f"⚽ **Prono à valider : {id_m}**  {infos_horaire}")
 
 def afficher_feedback_resultat_unique(joueur: str):
