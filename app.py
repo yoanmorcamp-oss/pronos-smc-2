@@ -714,9 +714,4 @@ elif menu == "⚙️ Espace Admin":
                     st.rerun()
     elif mdp_adm != "":
         st.error("Incorrect.")
-```[cite: 1]
 
-### Vérification simple
-1. Recharge la page : le logo, le titre, `Saison 2026-2027` et le bandeau `Prono à valider` sont centrés.
-2. Connecte-toi avec un profil qui a déjà pronostiqué sur le match ouvert : le bandeau disparaît pour lui.
-3. Si un résultat est enregistré sur un match joué par ce joueur, son message de félicitations ou chambrage s'affiche une fois jusqu'au clic sur **Vu, ne plus afficher**.
