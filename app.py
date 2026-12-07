@@ -336,8 +336,7 @@ def afficher_bandeau_saison_2026_2027(joueur_connecte: str = ""):
 
 def afficher_feedback_resultat_unique(joueur: str):
     """Affiche le message de félicitations ou de chambrage EN GRAND une seule fois
-    après connexion (nom + mot de passe validés), avant de passer au prono, puis le marque
-    comme déjà affiché pour qu'il ne reparaisse plus.
+    uniquement pour le DERNIER match terminé (sans remonter aux anciens matchs).
     """
     if not joueur or st.session_state.matchs.empty or st.session_state.pronos.empty:
         return
@@ -348,100 +347,100 @@ def afficher_feedback_resultat_unique(joueur: str):
     if matchs_avec_res.empty:
         return
 
+    # On ne garde que le dernier match terminé enregistré
+    m_row = matchs_avec_res.iloc[-1]
+
+    id_m = str(m_row.get("ID Match", "")).strip()
+    res_reel = str(m_row.get("Résultat", "")).strip()
+    score_reel = str(m_row.get("Score Réel", "")).strip()
+    buteurs_reels = [
+        b.strip().lower()
+        for b in str(m_row.get("Buteurs", "")).split(",")
+        if b.strip()
+    ]
+    compteur_buts = {b: buteurs_reels.count(b) for b in set(buteurs_reels)}
+
+    if not id_m or not res_reel:
+        return
+
     fv_dict = _get_feedbacks_vus_dict()
     if not isinstance(fv_dict.get(joueur), list):
         fv_dict[joueur] = []
     vus_joueur = fv_dict[joueur]
     vus_session = st.session_state.setdefault("feedbacks_vus_session", set())
 
-    for _, m_row in matchs_avec_res.iloc[::-1].iterrows():
-        id_m = str(m_row.get("ID Match", "")).strip()
-        res_reel = str(m_row.get("Résultat", "")).strip()
-        score_reel = str(m_row.get("Score Réel", "")).strip()
-        buteurs_reels = [
-            b.strip().lower()
-            for b in str(m_row.get("Buteurs", "")).split(",")
-            if b.strip()
-        ]
-        compteur_buts = {b: buteurs_reels.count(b) for b in set(buteurs_reels)}
+    jeton_res = f"{id_m}::{res_reel}::{score_reel}"
+    cle_session = f"{joueur}::{jeton_res}"
+    if jeton_res in vus_joueur or cle_session in vus_session:
+        return
 
-        if not id_m or not res_reel:
-            continue
+    prono_j = st.session_state.pronos[
+        (st.session_state.pronos["Participant"].astype(str).str.strip() == joueur)
+        & (st.session_state.pronos["Match"].astype(str).str.strip() == id_m)
+    ]
+    if prono_j.empty:
+        return
 
-        jeton_res = f"{id_m}::{res_reel}::{score_reel}"
-        cle_session = f"{joueur}::{jeton_res}"
-        if jeton_res in vus_joueur or cle_session in vus_session:
-            continue
+    p_row = prono_j.iloc[0]
+    pts = int(pd.to_numeric(p_row.get("Points", 0), errors="coerce") or 0)
+    p_double = str(p_row.get("Doublé ?", "")).strip()
+    doubler_rate = bool(
+        p_double
+        and p_double not in ("Aucun", "nan", "None", "")
+        and compteur_buts.get(p_double.lower(), 0) < 2
+    )
 
-        prono_j = st.session_state.pronos[
-            (st.session_state.pronos["Participant"].astype(str).str.strip() == joueur)
-            & (st.session_state.pronos["Match"].astype(str).str.strip() == id_m)
-        ]
-        if prono_j.empty:
-            continue
+    score_txt = f" ({score_reel})" if score_reel else ""
+    if pts >= 10:
+        emoji = "🏆"
+        titre = f"Énorme coup {joueur} sur {id_m}{score_txt} !"
+        detail = f"Tu empoches <b>{pts} pts</b> — le classement tremble !"
+        bordure = "#1b7f4b"
+        fond = "#eaf7ef"
+    elif doubler_rate:
+        emoji = "😬"
+        titre = f"Chambrage pour {joueur} sur {id_m}{score_txt} !"
+        detail = f"Le doublé annoncé sur <i>{p_double}</i> n'est pas tombé (<b>{pts} pts</b>)."
+        bordure = "#c97a00"
+        fond = "#fff7e6"
+    elif pts == 0:
+        emoji = "😂"
+        titre = f"0 pointé pour {joueur} sur {id_m}{score_txt}..."
+        detail = "Le coach de Caen n'avait pas prévu ça, revanche au prochain match !"
+        bordure = "#E30613"
+        fond = "#fdecee"
+    else:
+        emoji = "👏"
+        titre = f"Bien joué {joueur} sur {id_m}{score_txt} !"
+        detail = f"Tu marques <b>{pts} pts</b> sur ce match."
+        bordure = "#002D62"
+        fond = "#e8f1fb"
 
-        p_row = prono_j.iloc[0]
-        pts = int(pd.to_numeric(p_row.get("Points", 0), errors="coerce") or 0)
-        p_double = str(p_row.get("Doublé ?", "")).strip()
-        doubler_rate = bool(
-            p_double
-            and p_double not in ("Aucun", "nan", "None", "")
-            and compteur_buts.get(p_double.lower(), 0) < 2
-        )
+    st.markdown(
+        f"""
+        <div style="
+            background-color: {fond};
+            color: #002D62;
+            border-left: 7px solid {bordure};
+            border-radius: 14px;
+            padding: 22px 26px;
+            margin: 14px auto 22px auto;
+            max-width: 860px;
+            text-align: center;
+            box-shadow: 0 4px 14px rgba(0, 45, 98, 0.12);
+        ">
+            <div style="font-size: 2.2rem; line-height: 1.2; margin-bottom: 6px;">{emoji}</div>
+            <div style="font-size: 1.45rem; font-weight: 800; margin-bottom: 8px;">{titre}</div>
+            <div style="font-size: 1.15rem; line-height: 1.4;">{detail}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-        score_txt = f" ({score_reel})" if score_reel else ""
-        if pts >= 10:
-            emoji = "🏆"
-            titre = f"Énorme coup {joueur} sur {id_m}{score_txt} !"
-            detail = f"Tu empoches <b>{pts} pts</b> — le classement tremble !"
-            bordure = "#1b7f4b"
-            fond = "#eaf7ef"
-        elif doubler_rate:
-            emoji = "😬"
-            titre = f"Chambrage pour {joueur} sur {id_m}{score_txt} !"
-            detail = f"Le doublé annoncé sur <i>{p_double}</i> n'est pas tombé (<b>{pts} pts</b>)."
-            bordure = "#c97a00"
-            fond = "#fff7e6"
-        elif pts == 0:
-            emoji = "😂"
-            titre = f"0 pointé pour {joueur} sur {id_m}{score_txt}..."
-            detail = "Le coach de Caen n'avait pas prévu ça, revanche au prochain match !"
-            bordure = "#E30613"
-            fond = "#fdecee"
-        else:
-            emoji = "👏"
-            titre = f"Bien joué {joueur} sur {id_m}{score_txt} !"
-            detail = f"Tu marques <b>{pts} pts</b> sur ce match."
-            bordure = "#002D62"
-            fond = "#e8f1fb"
-
-        st.markdown(
-            f"""
-            <div style="
-                background-color: {fond};
-                color: #002D62;
-                border-left: 7px solid {bordure};
-                border-radius: 14px;
-                padding: 22px 26px;
-                margin: 14px auto 22px auto;
-                max-width: 860px;
-                text-align: center;
-                box-shadow: 0 4px 14px rgba(0, 45, 98, 0.12);
-            ">
-                <div style="font-size: 2.2rem; line-height: 1.2; margin-bottom: 6px;">{emoji}</div>
-                <div style="font-size: 1.45rem; font-weight: 800; margin-bottom: 8px;">{titre}</div>
-                <div style="font-size: 1.15rem; line-height: 1.4;">{detail}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        # Marque le message comme déjà affiché une fois
-        vus_session.add(cle_session)
-        if jeton_res not in vus_joueur:
-            vus_joueur.append(jeton_res)
-            sauvegarder_donnees()
-        break
+    vus_session.add(cle_session)
+    if jeton_res not in vus_joueur:
+        vus_joueur.append(jeton_res)
+        sauvegarder_donnees()
 
 
 try:
