@@ -1,0 +1,23 @@
+name: Update Calendrier Ligue 3
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  keep-calendar-ready:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Check calendrier_ligue3.json
+        run: |
+          python3 - << 'EOF'
+          import json
+
+          with open("calendrier_ligue3.json", encoding="utf-8") as f:
+              data = json.load(f)
+
+          print("Nb matchs:", len(data.get("matchs", [])))
+          EOF
