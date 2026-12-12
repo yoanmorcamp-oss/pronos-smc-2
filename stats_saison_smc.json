@@ -1,0 +1,22 @@
+{
+  "buteurs": [
+    { "joueur": "F. El Khoumisti", "buts": 11 },
+    { "joueur": "A. Gnanduillet", "buts": 3 },
+    { "joueur": "M. Hafid", "buts": 1 },
+    { "joueur": "J. Kimboma", "buts": 1 },
+    { "joueur": "D. Appiah", "buts": 1 },
+    { "joueur": "Y. Diaby", "buts": 1 },
+    { "joueur": "K. Portut", "buts": 1 }
+  ],
+  "passeurs": [
+    { "joueur": "I. Botella", "passes": 4 },
+    { "joueur": "M. Hafid", "passes": 3 },
+    { "joueur": "S. Diakité", "passes": 2 },
+    { "joueur": "D. Bolumbu", "passes": 2 },
+    { "joueur": "L. Carole", "passes": 1 },
+    { "joueur": "K. Portut", "passes": 1 },
+    { "joueur": "A. Gnanduillet", "passes": 1 },
+    { "joueur": "L. Milliner", "passes": 1 },
+    { "joueur": "Z. Bagbema", "passes": 1 }
+  ]
+}
