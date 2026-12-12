@@ -1,0 +1,88 @@
+{
+  "match_id": 607692,
+  "date": "2026-12-10T19:45:00+00:00",
+  "home_team": "US Orléans",
+  "away_team": "Stade Malherbe Caen",
+  "home_score": 4,
+  "away_score": 2,
+  "formation": "4-2-3-1",
+  "titulaires": [
+    {
+      "id": 26928,
+      "name": "Yannis Clementia",
+      "position": "G",
+      "jersey_number": 16,
+      "captain": false
+    },
+    {
+      "id": 29222,
+      "name": "Dennis Appiah",
+      "position": "D",
+      "jersey_number": 12,
+      "captain": true
+    },
+    {
+      "id": 205318,
+      "name": "Sacha M'Baka",
+      "position": "D",
+      "jersey_number": 4,
+      "captain": false
+    },
+    {
+      "id": 63700,
+      "name": "Nazim Babai",
+      "position": "D",
+      "jersey_number": 13,
+      "captain": false
+    },
+    {
+      "id": 220964,
+      "name": "Lassana Diomande",
+      "position": "D",
+      "jersey_number": 34,
+      "captain": false
+    },
+    {
+      "id": 26904,
+      "name": "Armand Gnanduillet",
+      "position": "F",
+      "jersey_number": 11,
+      "captain": false
+    },
+    {
+      "id": 27109,
+      "name": "Henri Saivet",
+      "position": "M",
+      "jersey_number": 28,
+      "captain": false
+    },
+    {
+      "id": 26913,
+      "name": "Zoumana Bagbema",
+      "position": "M",
+      "jersey_number": 25,
+      "captain": false
+    },
+    {
+      "id": 26909,
+      "name": "Mohamed Hafid",
+      "position": "M",
+      "jersey_number": 22,
+      "captain": false
+    },
+    {
+      "id": 50368,
+      "name": "Keelyan Portut",
+      "position": "M",
+      "jersey_number": 20,
+      "captain": false
+    },
+    {
+      "id": 37906,
+      "name": "Fahd El Khoumisti",
+      "position": "F",
+      "jersey_number": 9,
+      "captain": false
+    }
+  ]
+}
