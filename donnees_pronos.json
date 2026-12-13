@@ -649,6 +649,15 @@
       "Buteur": "Fahd El Khoumisti, Mohamed Hafid",
       "Doublé ?": "Aucun",
       "Points": 0
+    },
+    {
+      "Participant": "test",
+      "Match": "SMC-Quevilly-Rouen",
+      "Prono (1N2)": "1",
+      "Score": "14-3",
+      "Buteur": "Sacha M'Baka, Diabe Kanoute, Henri Saivet",
+      "Doublé ?": "Diabe Kanoute",
+      "Points": 0
     }
   ],
   "bonus": [
