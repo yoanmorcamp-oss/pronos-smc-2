@@ -38,7 +38,7 @@
     },
     {
       "ID Match": "SMC-ROUEN",
-      "Adversaire": "FC ROUEN ",
+      "Adversaire": "FC ROUEN",
       "Date": "2026-09-24",
       "Heure": "20:45",
       "Résultat": "1",
@@ -56,7 +56,7 @@
     },
     {
       "ID Match": "SMC-VFC LA ROCHE",
-      "Adversaire": "LA ROCHE ",
+      "Adversaire": "LA ROCHE",
       "Date": "2026-10-15",
       "Heure": "20:45",
       "Résultat": "1",
@@ -73,8 +73,8 @@
       "Buteurs": "Fahd El Khoumisti, Fahd El Khoumisti"
     },
     {
-      "ID Match": "SMC-VERSAIILLES",
-      "Adversaire": "Versailles ",
+      "ID Match": "SMC-VERSAILLES",
+      "Adversaire": "Versailles",
       "Date": "2026-11-07",
       "Heure": "14:45",
       "Résultat": "1",
@@ -88,11 +88,11 @@
       "Heure": "20:45",
       "Résultat": "2",
       "Score Réel": "2-1",
-      "Buteurs": "ivann Botella"
+      "Buteurs": "Ivann Botella"
     },
     {
       "ID Match": "SMC-Cannes",
-      "Adversaire": "AS Cannes ",
+      "Adversaire": "AS Cannes",
       "Date": "2026-12-03",
       "Heure": "20:45",
       "Résultat": "2",
@@ -100,7 +100,7 @@
       "Buteurs": ""
     },
     {
-      "ID Match": "Orléans-Smc ",
+      "ID Match": "Orléans-Smc",
       "Adversaire": "Union sportive Orléans Loiret football",
       "Date": "2026-12-10",
       "Heure": "20:45",
@@ -132,7 +132,7 @@
       "Participant": "Nathéo",
       "Match": "SMC-BASTIA",
       "Prono (1N2)": "1",
-      "Score": "2\/0",
+      "Score": "2-0",
       "Buteur": "Fahd El Khoumisti, Keelyan Portut",
       "Doublé ?": "Aucun",
       "Points": 0
@@ -150,7 +150,7 @@
       "Participant": "Yoan",
       "Match": "SMC-BASTIA",
       "Prono (1N2)": "1",
-      "Score": "2\/1",
+      "Score": "2-1",
       "Buteur": "Fahd El Khoumisti, Keelyan Portut",
       "Doublé ?": "Aucun",
       "Points": 0
@@ -177,7 +177,7 @@
       "Participant": "Adri",
       "Match": "FBBP-CAEN",
       "Prono (1N2)": "1",
-      "Score": "2\/1",
+      "Score": "2-1",
       "Buteur": "Fahd El Khoumisti, Keelyan Portut",
       "Doublé ?": "Aucun",
       "Points": 5
@@ -204,7 +204,7 @@
       "Participant": "Nathéo",
       "Match": "FBBP-CAEN",
       "Prono (1N2)": "1",
-      "Score": "2\/0",
+      "Score": "2-0",
       "Buteur": "Fahd El Khoumisti, Keelyan Portut",
       "Doublé ?": "Aucun",
       "Points": 15
@@ -213,7 +213,7 @@
       "Participant": "Nathéo",
       "Match": "SMC-Paris 13",
       "Prono (1N2)": "1",
-      "Score": "2\/0",
+      "Score": "2-0",
       "Buteur": "Fahd El Khoumisti, Keelyan Portut",
       "Doublé ?": "Aucun",
       "Points": 15
@@ -312,7 +312,7 @@
       "Participant": "Nathéo",
       "Match": "Concarneau-Caen",
       "Prono (1N2)": "1",
-      "Score": "2\/1",
+      "Score": "2-1",
       "Buteur": "Keelyan Portut, Fahd El Khoumisti",
       "Doublé ?": "Aucun",
       "Points": 0
@@ -330,7 +330,7 @@
       "Participant": "Nathéo",
       "Match": "SMC-ROUEN",
       "Prono (1N2)": "1",
-      "Score": "2\/1",
+      "Score": "2-1",
       "Buteur": "Fahd El Khoumisti",
       "Doublé ?": "Fahd El Khoumisti",
       "Points": -1
@@ -384,7 +384,7 @@
       "Participant": "Nathéo",
       "Match": "Fleury-SMC",
       "Prono (1N2)": "1",
-      "Score": "3\/1",
+      "Score": "3-1",
       "Buteur": "Keelyan Portut, Armand Gnanduillet, Ivann Botella",
       "Doublé ?": "Aucun",
       "Points": 3
@@ -429,7 +429,7 @@
       "Participant": "Nathéo",
       "Match": "SMC-VFC LA ROCHE",
       "Prono (1N2)": "1",
-      "Score": "3\/1",
+      "Score": "3-1",
       "Buteur": "Armand Gnanduillet, Ivann Botella, Fahd El Khoumisti",
       "Doublé ?": "Aucun",
       "Points": 2
@@ -456,7 +456,7 @@
       "Participant": "Yoan",
       "Match": "SMC-VFC LA ROCHE",
       "Prono (1N2)": "1",
-      "Score": "2\/1",
+      "Score": "2-1",
       "Buteur": "Ivann Botella, Keelyan Portut",
       "Doublé ?": "Aucun",
       "Points": 15
@@ -465,7 +465,7 @@
       "Participant": "Nathéo",
       "Match": "Le Puy-SMC",
       "Prono (1N2)": "1",
-      "Score": "2\/1",
+      "Score": "2-1",
       "Buteur": "Keelyan Portut, Fahd El Khoumisti",
       "Doublé ?": "Aucun",
       "Points": 3
@@ -483,23 +483,23 @@
       "Participant": "Yoan",
       "Match": "Le Puy-SMC",
       "Prono (1N2)": "1",
-      "Score": "2\/0",
+      "Score": "2-0",
       "Buteur": "Fahd El Khoumisti, Mohamed Hafid",
       "Doublé ?": "Aucun",
       "Points": 3
     },
     {
       "Participant": "Vincent",
-      "Match": "SMC-VERSAIILLES",
+      "Match": "SMC-VERSAILLES",
       "Prono (1N2)": "1",
-      "Score": "1\/0",
+      "Score": "1-0",
       "Buteur": "Fahd El Khoumisti",
       "Doublé ?": "Aucun",
       "Points": 15
     },
     {
       "Participant": "Allan",
-      "Match": "SMC-VERSAIILLES",
+      "Match": "SMC-VERSAILLES",
       "Prono (1N2)": "1",
       "Score": "2-1",
       "Buteur": "Fahd El Khoumisti, Salim Diakité",
@@ -508,7 +508,7 @@
     },
     {
       "Participant": "Jo",
-      "Match": "SMC-VERSAIILLES",
+      "Match": "SMC-VERSAILLES",
       "Prono (1N2)": "1",
       "Score": "2-2",
       "Buteur": "Fahd El Khoumisti",
@@ -517,18 +517,18 @@
     },
     {
       "Participant": "Nathéo",
-      "Match": "SMC-VERSAIILLES",
+      "Match": "SMC-VERSAILLES",
       "Prono (1N2)": "1",
-      "Score": "3\/2",
+      "Score": "3-2",
       "Buteur": "Fahd El Khoumisti, Keelyan Portut, Daffot",
       "Doublé ?": "Aucun",
       "Points": 5
     },
     {
       "Participant": "Yoan",
-      "Match": "SMC-VERSAIILLES",
+      "Match": "SMC-VERSAILLES",
       "Prono (1N2)": "1",
-      "Score": "3\/0",
+      "Score": "3-0",
       "Buteur": "Fahd El Khoumisti, Keelyan Portut, Salim Diakité",
       "Doublé ?": "Aucun",
       "Points": 5
@@ -555,7 +555,7 @@
       "Participant": "Nathéo",
       "Match": "Amiens-SMC",
       "Prono (1N2)": "1",
-      "Score": "1\/0",
+      "Score": "1-0",
       "Buteur": "Fahd El Khoumisti",
       "Doublé ?": "Aucun",
       "Points": 0
@@ -564,7 +564,7 @@
       "Participant": "Nathéo",
       "Match": "SMC-Cannes",
       "Prono (1N2)": "1",
-      "Score": "3\/1",
+      "Score": "3-1",
       "Buteur": "Fahd El Khoumisti, Keelyan Portut",
       "Doublé ?": "Fahd El Khoumisti",
       "Points": -3
@@ -607,16 +607,16 @@
     },
     {
       "Participant": "Nathéo",
-      "Match": "Orléans-Smc ",
+      "Match": "Orléans-Smc",
       "Prono (1N2)": "1",
-      "Score": "2\/0",
+      "Score": "2-0",
       "Buteur": "Fahd El Khoumisti, Keelyan Portut",
       "Doublé ?": "Aucun",
       "Points": 0
     },
     {
       "Participant": "Vincent",
-      "Match": "Orléans-Smc ",
+      "Match": "Orléans-Smc",
       "Prono (1N2)": "1",
       "Score": "2-0",
       "Buteur": "Fahd El Khoumisti",
@@ -625,7 +625,7 @@
     },
     {
       "Participant": "Yoan",
-      "Match": "Orléans-Smc ",
+      "Match": "Orléans-Smc",
       "Prono (1N2)": "1",
       "Score": "1-0",
       "Buteur": "Fahd El Khoumisti",
@@ -634,7 +634,7 @@
     },
     {
       "Participant": "Adri",
-      "Match": "Orléans-Smc ",
+      "Match": "Orléans-Smc",
       "Prono (1N2)": "2",
       "Score": "1-0",
       "Buteur": "Aucun",
@@ -643,13 +643,13 @@
     },
     {
       "Participant": "Allan",
-      "Match": "Orléans-Smc ",
+      "Match": "Orléans-Smc",
       "Prono (1N2)": "1",
       "Score": "2-1",
       "Buteur": "Fahd El Khoumisti, Mohamed Hafid",
       "Doublé ?": "Aucun",
       "Points": 0
-    },
+    }
   ],
   "bonus": [
     {
