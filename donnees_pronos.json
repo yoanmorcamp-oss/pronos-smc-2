@@ -650,7 +650,16 @@
       "Doublé ?": "Aucun",
       "Points": 0
     },
-     ],
+    {
+      "Participant": "test",
+      "Match": "SMC-Quevilly-Rouen",
+      "Prono (1N2)": "1",
+      "Score": "2-0",
+      "Buteur": "Yoro Mamadou Diaby",
+      "Doublé ?": "Yoro Mamadou Diaby",
+      "Points": 0
+    }
+  ],
   "bonus": [
     {
       "Participant": "Adri",
